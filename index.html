@@ -980,7 +980,7 @@
           </div>
           <div class="field">
             状态：
-            <select><option>全部</option><option>待推送</option><option>已推送</option><option>已跳过</option><option>推送失败</option></select>
+            <select><option>全部</option><option>已发送</option><option>已跳过</option><option>推送失败</option></select>
           </div>
           <div class="toolbar-right">
             <button class="btn" onclick="toast('已重新执行当日聚合查询')">重新聚合</button>
@@ -1008,10 +1008,9 @@
                 <td class="num">3</td>
                 <td class="num">24</td>
                 <td class="num">¥186,420.00</td>
-                <td><span class="badge amber">待推送</span></td>
+                <td><span class="badge green">已发送</span></td>
                 <td>
                   <button class="btn btn-sm btn-ghost" onclick="openDailyPreview()">预览</button>
-                  <button class="btn btn-sm" onclick="pushDaily(this)">立即推送</button>
                 </td>
               </tr>
               <tr>
@@ -1022,10 +1021,9 @@
                 <td class="num">1</td>
                 <td class="num">8</td>
                 <td class="num">¥52,300.00</td>
-                <td><span class="badge amber">待推送</span></td>
+                <td><span class="badge green">已发送</span></td>
                 <td>
                   <button class="btn btn-sm btn-ghost" onclick="openDailyPreview()">预览</button>
-                  <button class="btn btn-sm" onclick="pushDaily(this)">立即推送</button>
                 </td>
               </tr>
               <tr>
@@ -1696,18 +1694,13 @@
       <div class="form-row-inline">
         <label>规则编码</label>
         <input type="text" value="INT-ST-ES-0001" disabled>
-        <select>
-          <option>内部业务通知</option>
-          <option>国内 → 中转</option>
-          <option>中转 → 国外</option>
-        </select>
       </div>
       <div class="form-row">
         <label>关联场景</label>
         <select id="routeScene" onchange="syncSceneCode()">
-          <option data-code="SCN-CN-HK-DAILY">SCN-CN-HK-DAILY · 国内→香港出货通知</option>
-          <option data-code="SCN-HK-OV-CTNR">SCN-HK-OV-CTNR · 香港→国外清关通知</option>
-          <option data-code="SCN-WH-STOCKOUT">SCN-WH-STOCKOUT · 缺货删单通知</option>
+          <option data-code="SCN-CN-HK-DAILY">国内→香港出货通知</option>
+          <option data-code="SCN-HK-OV-CTNR">香港→国外清关通知</option>
+          <option data-code="SCN-WH-STOCKOUT">缺货删单通知</option>
         </select>
       </div>
       <div class="form-row">
@@ -2503,39 +2496,37 @@
 const RC = {
   mailTypes: [
     { code:'emp_internal', name:'员工档案 · 内部邮箱', short:'内部邮箱', enabled:true, custom:false,
-      script:'// 员工档案 · 内部邮箱\nreturn db.employee(ctx.member.id).email_internal;' },
+      script:'// 员工档案 · 内部邮箱\nreturn db.employee(ctx.member.id).emp_internal;' },
     { code:'emp_external', name:'员工档案 · 外部邮箱', short:'外部邮箱', enabled:true, custom:false,
-      script:'// 员工档案 · 外部邮箱\nreturn db.employee(ctx.member.id).email_external;' },
-    { code:'oas_group',    name:'OAS 邮箱推送管理 · 收件组', short:'收件组', enabled:true, custom:false,
-      script:'// OAS 收件组\nreturn oas.group(ctx.roleCode).email;' }
+      script:'// 员工档案 · 外部邮箱\nreturn db.employee(ctx.member.id).emp_external;' }
   ],
 
   roles: [
     { code:'SALES_REP', name:'销售单业务员', enabled:true, script:'', members:[
-      { name:'陈嘉铭', emp_internal:'luna@aigostar.com', oas_group:'sales-cn@aigostar.com' },
-      { name:'李思远', emp_external:'li.siyuan@aigostar.es', oas_group:'sales-cn@aigostar.com' }
+      { name:'陈嘉铭', emp_internal:'luna@aigostar.com' },
+      { name:'李思远', emp_external:'li.siyuan@aigostar.es' }
     ]},
     { code:'BRAND_MGR', name:'品牌经理', enabled:true, script:'', members:[
-      { name:'周亦然', emp_external:'brand.mgr@aigostar.es', oas_group:'brand@aigostar.com' }
+      { name:'周亦然', emp_external:'brand.mgr@aigostar.es' }
     ]},
     { code:'CREATOR',   name:'单据创建人', enabled:true, script:'', members:[
-      { name:'林晓', emp_internal:'lin.xiao@aigostar.com', oas_group:'creator@aigostar.com' }
+      { name:'林晓', emp_internal:'lin.xiao@aigostar.com' }
     ]},
     { code:'BIZ_SPEC',  name:'商务专员', enabled:true, script:'', members:[
-      { name:'赵一诺', oas_group:'biz-support@aigostar.com' }
+      { name:'赵一诺', emp_external:'biz-support@aigostar.com' }
     ]}
   ],
 
   rules: [
     { code:'RCP-SALES-01', name:'销售单通知',   scene:'SCN-CN-HK-DAILY',
       to:['SALES_REP'], cc:['BRAND_MGR','CREATOR'],
-      sources:['emp_internal','emp_external','oas_group'], status:'启用' },
+      sources:['emp_internal','emp_external'], status:'启用' },
     { code:'RCP-STOCK-02', name:'缺货删单通知', scene:'SCN-WH-STOCKOUT',
       to:['SALES_REP'], cc:['BRAND_MGR','CREATOR','BIZ_SPEC'],
-      sources:['emp_internal','emp_external','oas_group'], status:'启用' },
+      sources:['emp_internal','emp_external'], status:'启用' },
     { code:'RCP-CTNR-03',  name:'清关资料通知', scene:'SCN-HK-OV-CTNR',
       to:['BIZ_SPEC'], cc:['BRAND_MGR'],
-      sources:['emp_external','oas_group','emp_internal'], status:'启用' }
+      sources:['emp_external','emp_internal'], status:'启用' }
   ]
 };
 RC.sources = RC.mailTypes;
